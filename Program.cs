@@ -26,7 +26,7 @@ namespace AdventOfCode
                 else { count.Count++; }
             }
 
-            countIds = countIds.OrderByDescending(x => x.Count).Take(3).ToList();
+            countIds = countIds.OrderBy(x => x.Count).Take(3).ToList();
 
             int Result = 1;
 
