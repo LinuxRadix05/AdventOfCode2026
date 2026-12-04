@@ -10,31 +10,45 @@
 
             for(int i = 0; i < stringMap.Length -1; i++)
             {
-                for(int j = 0; j < stringMap[i].Length -1; j++)
+                for(int j = 0; j < stringMap.Length -1; j++)
                 {
                     char first = stringMap[i][j];
-
+                    
                     if (first == '#')
                     {
-                        for (int k = j+1; k < stringMap.Length; k++)
+                        for (int l = i; l < stringMap.Length; l++)
                         {
-                            char second = stringMap[i][k];
-                            if (second == '#')
+                            for (int k = j+1; k < stringMap.Length; k++)
                             {
-                                int distance = k - j;
-
-                                if (i + distance > stringMap.Length -1)
+                                char second = stringMap[l][k];
+                                
+                                if (second == '#')
                                 {
-                                    break;
-                                }
+                                    int distance1 = k - j;
+                                    int distance2 = l - i;
 
-                                char thired = stringMap[i + distance][j];
+                                    int vertical = distance1 - distance2;
+                                    int horizontal = distance2 + distance1;
 
-                                char fourthed = stringMap[i + distance][k];
+                                    if (i + distance1 > stringMap.Length - 1 || i+ distance1 < 0 || 
+                                        j - distance2 > stringMap.Length -1|| j - distance2 < 0 )
+                                    {
+                                        break;
+                                    }
+                                    if (i + horizontal > stringMap.Length -1 || i + horizontal < 0 ||
+                                        j + vertical > stringMap.Length - 1 || j + vertical < 0)
+                                    {
+                                        break;
+                                    }
 
-                                if (thired == '#' && fourthed == '#')
-                                {
-                                    count++;
+                                    char third = stringMap[i + distance1][j - distance2];
+
+                                    char fourth = stringMap[i+ horizontal][ j + vertical];
+
+                                    if (third == '#' && fourth == '#')
+                                    {
+                                        count++;
+                                    }
                                 }
                             }
                         }
