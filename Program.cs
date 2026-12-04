@@ -28,11 +28,11 @@
                                     break;
                                 }
 
-                                char thired = stringMap[i + distance][j];
+                                char third = stringMap[i + distance][j];
 
-                                char fourthed = stringMap[i + distance][k];
+                                char fourth = stringMap[i + distance][k];
 
-                                if (thired == '#' && fourthed == '#')
+                                if (third == '#' && fourth == '#')
                                 {
                                     count++;
                                 }
