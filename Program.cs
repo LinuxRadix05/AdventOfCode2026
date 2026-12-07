@@ -24,10 +24,14 @@
                 {
                     foreach (string button3 in buttons)
                     {
-                        int display = 0;
-                        display = ButtonPress(display, button);
-                        display = ButtonPress(display, button2);
-                        count.Add(ButtonPress(display, button3));      
+                        foreach (string button4 in buttons)
+                        {
+                            int display = 0;
+                            display = ButtonPress(display, button);
+                            display = ButtonPress(display, button2);
+                            display = ButtonPress(display, button3);
+                            count.Add(ButtonPress(display, button4));
+                        }
                     }
                 }
             }
