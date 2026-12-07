@@ -20,20 +20,7 @@
 
             foreach (string button in buttons)
             {
-                foreach (string button2 in buttons)
-                {
-                    foreach (string button3 in buttons)
-                    {
-                        foreach (string button4 in buttons)
-                        {
-                            int display = 0;
-                            display = ButtonPress(display, button);
-                            display = ButtonPress(display, button2);
-                            display = ButtonPress(display, button3);
-                            count.Add(ButtonPress(display, button4));
-                        }
-                    }
-                }
+                ButtonPress(0, button, buttons, count);
             }
             List<int> sum = new(); 
             sum.AddRange(count.Distinct().Order());
@@ -46,33 +33,34 @@
             Console.WriteLine(result);
         }
 
-        public static int ButtonPress(int display, string button)
+        public static void ButtonPress(int display, string button, List<string> buttons, List<int> count)
         {
+            int newDisplay = display;
             if (button != " ")
             {
                 if (int.TryParse(button, out int integer3) == true)
                 {
-                    display = int.Parse($"{display}{integer3}");
+                    newDisplay = int.Parse($"{newDisplay}{integer3}");
                 }
                 else if (button[0] == '*')
                 {
                     string number = button.Remove(0, 1);
-                    display *= int.Parse(number);
+                    newDisplay *= int.Parse(number);
                 }
                 else if (button[0] == '/')
                 {
                     string number = button.Remove(0, 1);
-                    display /= int.Parse(number);
+                    newDisplay /= int.Parse(number);
                 }
                 else if (button[1] == '-' && button[2] == '>')
                 {
-                    display = int.Parse(display.ToString().Replace(button[0], button[3]));
+                    newDisplay = int.Parse(newDisplay.ToString().Replace(button[0], button[3]));
                 }
                 else if (button == "oct")
                 {
-                    if (display != 0)
+                    if (newDisplay != 0)
                     {
-                        int number = display;
+                        int number = newDisplay;
                         string octal = "";
 
                         while (number > 0)
@@ -81,19 +69,38 @@
                             number /= 8;
                         }
 
-                        display = int.Parse(octal);
+                        newDisplay = int.Parse(octal);
                     }
                 }
                 else if (button == "bksp")
                 {
-                    if (display != 0)
+                    if (newDisplay != 0)
                     {
-                        display = display / 10;
+                        newDisplay = newDisplay / 10;
                     }
                 }
             }
-            return display;
+            else
+            {
+                return;
+            }
 
+            if(newDisplay >= 10000)
+            {
+                return;
+            }
+            else if(newDisplay == 0)
+            {
+                return;
+            }
+            else
+            {
+                foreach(string newButton in buttons)
+                {
+                    count.Add(newDisplay);
+                    ButtonPress(newDisplay,newButton,buttons,count);
+                }
+            }
         }
     }
 }
