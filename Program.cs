@@ -4,110 +4,85 @@
     {
         static void Main(string[] args)
         {
-            string buttonString = File.ReadAllText(@"..\..\..\Data.txt");
+            string[] map = File.ReadAllLines(@"..\..\..\Data.txt");
 
-            List<string> buttons = buttonString.Split(" ").ToList();
+            Dictionary<int, List<int>> conections = new();
 
-            List<int> numbers = new();
-
-            for (int i = 0; i < buttons.Count; i++)
+            foreach (string cordinate in map)
             {
-                buttons[i] = buttons[i].Replace("[", string.Empty);
-                buttons[i] = buttons[i].Replace("]", string.Empty);
-            }
+                int idLenght = cordinate.IndexOf('-');
+                int id = int.Parse(cordinate.Remove(idLenght));
 
-            buttons.Add(" ");
-            bool same = false;
+                string values = cordinate.Remove(0, cordinate.IndexOf('-') + 1);
+                List<string> valueList = values.Split(',').ToList();
+                List<int> intValues = new();
 
-            foreach (string button in buttons)
-            {
-                numbers.Add(ButtonPress(0, button));
-            }
-
-            numbers = numbers.Distinct().Order().ToList();
-
-            while (!same)
-            {
-                List<int> newNumbers = new();
-                List<int> oldNumbers = new();
-
-                foreach (int number in numbers)
+                foreach (string value in valueList)
                 {
-                    foreach (string button in buttons)
-                    {
-                        int newNumber = ButtonPress(number, button);
+                    intValues.Add(int.Parse(value));
+                }
 
-                        if (newNumber < 10000)
+                int key = conections.FirstOrDefault(x => x.Key == id).Key;
+                if (key == 0)
+                {
+                    conections.Add(id, intValues);
+                }
+                else
+                {
+                    List<int> addList = conections.First(x => x.Key == id).Value;
+                    addList.AddRange(intValues);
+                    addList = addList.Distinct().ToList();
+                }
+
+                foreach (int value in intValues)
+                {
+                    int valueKey = conections.FirstOrDefault(x => x.Key == value).Key;
+                    if (valueKey == 0)
+                    {
+                        List<int> add = new List<int> { id };
+                        conections.Add(value, add);
+                    }
+                    else
+                    {
+                        List<int> addList = conections.First(x => x.Key == value).Value;
+                        if (!addList.Contains(id))
                         {
-                            newNumbers.Add(newNumber);
+                            addList.Add(id);
                         }
                     }
                 }
-
-                oldNumbers.AddRange(numbers);
-                numbers.AddRange(newNumbers);
-                numbers = numbers.Distinct().Order().ToList();
-                if (oldNumbers.Count == numbers.Count)
-                {
-                    same = true;
-                }
             }
-            int result = 0;
-            foreach (int digit in numbers)
-            {
-                result += digit;
-            }
-            Console.WriteLine(result);
-        }
 
-        public static int ButtonPress(int display, string button)
-        {
-            if (button != " ")
+            bool last = false;
+
+            while (!last)
             {
-                if (int.TryParse(button, out int integer3) == true)
+                List<int> remove = new();
+                foreach ( KeyValuePair<int,List<int>> keyValuePair in conections)
                 {
-                    display = int.Parse($"{display}{integer3}");
-                }
-                else if (button[0] == '*')
-                {
-                    string number = button.Remove(0, 1);
-                    display *= int.Parse(number);
-                }
-                else if (button[0] == '/')
-                {
-                    string number = button.Remove(0, 1);
-                    display /= int.Parse(number);
-                }
-                else if (button[1] == '-' && button[2] == '>')
-                {
-                    display = int.Parse(display.ToString().Replace(button[0], button[3]));
-                }
-                else if (button == "oct")
-                {
-                    if (display != 0)
+                    List<int> values = keyValuePair.Value;
+                    if(values.Count < 4)
                     {
-                        int number = display;
-                        string octal = "";
-
-                        while (number > 0)
-                        {
-                            octal = (number % 8) + octal;
-                            number /= 8;
-                        }
-
-                        display = int.Parse(octal);
+                        remove.Add(keyValuePair.Key);
                     }
                 }
-                else if (button == "bksp")
+
+                foreach(int id in remove)
                 {
-                    if (display != 0)
+                    List<List<int>> removeValues = conections.Where(x => x.Value.Contains(id)).Select(x => x.Value).ToList();
+                    foreach(List<int> removeValue in removeValues)
                     {
-                        display = display / 10;
+                        removeValue.Remove(id);
                     }
+                    conections.Remove(id);
+                }
+
+                if (conections.Count == 1)
+                {
+                    last = true;
                 }
             }
-            return display;
-
+            Console.WriteLine(conections.First().Key);
         }
     }
 }
