@@ -55,7 +55,6 @@
             int result = 0;
             foreach (int digit in numbers)
             {
-                Console.WriteLine(digit);
                 result += digit;
             }
             Console.WriteLine(result);
