@@ -4,85 +4,83 @@
     {
         static void Main(string[] args)
         {
-            string[] map = File.ReadAllLines(@"..\..\..\Data.txt");
+            string[] locations = File.ReadAllLines(@"..\..\..\Data.txt");
 
-            Dictionary<int, List<int>> conections = new();
+            bool shovelSolved = false;
 
-            foreach (string cordinate in map)
+            List<Cordinates> cordinates = new();
+
+            while (!shovelSolved)
             {
-                int idLenght = cordinate.IndexOf('-');
-                int id = int.Parse(cordinate.Remove(idLenght));
-
-                string values = cordinate.Remove(0, cordinate.IndexOf('-') + 1);
-                List<string> valueList = values.Split(',').ToList();
-                List<int> intValues = new();
-
-                foreach (string value in valueList)
+                foreach (string location in locations)
                 {
-                    intValues.Add(int.Parse(value));
-                }
-
-                int key = conections.FirstOrDefault(x => x.Key == id).Key;
-                if (key == 0)
-                {
-                    conections.Add(id, intValues);
-                }
-                else
-                {
-                    List<int> addList = conections.First(x => x.Key == id).Value;
-                    addList.AddRange(intValues);
-                    addList = addList.Distinct().ToList();
-                }
-
-                foreach (int value in intValues)
-                {
-                    int valueKey = conections.FirstOrDefault(x => x.Key == value).Key;
-                    if (valueKey == 0)
+                    if(!cordinates.Any(x => x.Name == (location.Remove(location.IndexOf(" ")))))
                     {
-                        List<int> add = new List<int> { id };
-                        conections.Add(value, add);
-                    }
-                    else
-                    {
-                        List<int> addList = conections.First(x => x.Key == value).Value;
-                        if (!addList.Contains(id))
+                        if (location.Contains("at"))
                         {
-                            addList.Add(id);
+                            string removed = location.Remove(0, location.IndexOf("at") + 3);
+
+                            string[] stringCordinates = removed.Split(",");
+
+                            Cordinates cordinate = new()
+                            {
+                                Name = location.Remove(location.IndexOf(" ")),
+                                X = int.Parse(stringCordinates[0]),
+                                Y = int.Parse(stringCordinates[1])
+                            };
+                            cordinates.Add(cordinate);
+                        }
+                        else if (location.Contains("from"))
+                        {
+                            Cordinates? fromCordinate = cordinates.FirstOrDefault(x => x.Name == location.Remove(0, location.IndexOf("from") + 5));
+
+                            if (fromCordinate != null)
+                            {
+                                string removed = location.Remove(location.IndexOf("from") - 1);
+                                removed = removed.Remove(0, location.IndexOf("is") + 3);
+                                string[] stringCordinates = removed.Split(",");
+
+                                Cordinates cordinate = new()
+                                {
+                                    Name = location.Remove(location.IndexOf(" ")),
+                                    X = fromCordinate.X + int.Parse(stringCordinates[0]),
+                                    Y = fromCordinate.Y + int.Parse(stringCordinates[1])
+                                };
+
+                                cordinates.Add(cordinate);
+                            }
+                        }
+                        else
+                        {
+                            string help = location.Remove(0, location.IndexOf("between") + 8);
+                            Cordinates? fromCordinate1 = cordinates.FirstOrDefault(x => x.Name == help.Remove(help.IndexOf("and") -1));
+                            Cordinates? fromCordinate2 = cordinates.FirstOrDefault(x => x.Name == location.Remove(0, location.IndexOf("and") + 4));
+
+                            if (fromCordinate1 != null && fromCordinate2 != null)
+                            {
+                                int differenceX = (fromCordinate2.X - fromCordinate1.X) / 2;
+                                int differenceY = (fromCordinate2.Y - fromCordinate1.Y) / 2;
+
+                                Cordinates cordinate = new()
+                                {
+                                    Name = location.Remove(location.IndexOf(" ")),
+                                    X = fromCordinate1.X + differenceX,
+                                    Y = fromCordinate1.Y + differenceY,
+                                };
+
+                                cordinates.Add(cordinate);
+                            }
                         }
                     }
                 }
-            }
 
-            bool last = false;
-
-            while (!last)
-            {
-                List<int> remove = new();
-                foreach ( KeyValuePair<int,List<int>> keyValuePair in conections)
+                if (cordinates.Any(x => x.Name == "SHOVEL"))
                 {
-                    List<int> values = keyValuePair.Value;
-                    if(values.Count < 4)
-                    {
-                        remove.Add(keyValuePair.Key);
-                    }
-                }
-
-                foreach(int id in remove)
-                {
-                    List<List<int>> removeValues = conections.Where(x => x.Value.Contains(id)).Select(x => x.Value).ToList();
-                    foreach(List<int> removeValue in removeValues)
-                    {
-                        removeValue.Remove(id);
-                    }
-                    conections.Remove(id);
-                }
-
-                if (conections.Count == 1)
-                {
-                    last = true;
+                    shovelSolved = true;
                 }
             }
-            Console.WriteLine(conections.First().Key);
+            Cordinates result = cordinates.First(x => x.Name == "SHOVEL");
+            Console.WriteLine(result.X + "," + result.Y);
         }
     }
 }
