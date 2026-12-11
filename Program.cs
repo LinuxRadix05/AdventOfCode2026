@@ -74,7 +74,7 @@
                     }
                 }
 
-                if (cordinates.Any(x => x.Name == "SHOVEL"))
+                if (cordinates.Any(x => x.Name == "X"))
                 {
                     shovelSolved = true;
                 }
