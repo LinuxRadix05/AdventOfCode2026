@@ -52,6 +52,11 @@
                         }
                         else
                         {
+                            if (location.Remove(location.IndexOf(" ")) == "BH")
+                            {
+
+                            }
+
                             string help = location.Remove(0, location.IndexOf("between") + 8);
                             Cordinates? fromCordinate1 = cordinates.FirstOrDefault(x => x.Name == help.Remove(help.IndexOf("and") -1));
                             Cordinates? fromCordinate2 = cordinates.FirstOrDefault(x => x.Name == location.Remove(0, location.IndexOf("and") + 4));
@@ -69,6 +74,34 @@
                                 };
 
                                 cordinates.Add(cordinate);
+                            }
+                            else
+                            {
+                                Cordinates? solved = cordinates.FirstOrDefault(x => x.Name == location.Remove(location.IndexOf(" ")));
+
+                                if(solved != null)
+                                {
+                                    if (fromCordinate1 != null && fromCordinate2 == null)
+                                    {
+                                        Cordinates toAdd = new() 
+                                        {
+                                            Name = location.Remove(0, location.IndexOf("and") + 4),
+                                            X = solved.X + (solved.X - fromCordinate1.X),
+                                            Y = solved.Y + (solved.Y - fromCordinate1.Y),
+                                        };
+                                        cordinates.Add(toAdd);
+                                    }
+                                    else if (fromCordinate2 != null && fromCordinate1 == null)
+                                    {
+                                        Cordinates toAdd = new()
+                                        {
+                                            Name = help.Remove(help.IndexOf("and") - 1),
+                                            X = solved.X + (solved.X - fromCordinate2.X),
+                                            Y = solved.Y + (solved.Y - fromCordinate2.Y),
+                                        };
+                                        cordinates.Add(toAdd);
+                                    }
+                                }
                             }
                         }
                     }
